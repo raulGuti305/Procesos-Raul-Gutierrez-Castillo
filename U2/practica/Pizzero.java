@@ -8,35 +8,41 @@ public class Pizzero implements Runnable {
     boolean trabajando;
     Semaphore mostradorPizza;
 
-    public Pizzero(Semaphore mostradorPizza) {
+    public Pizzero() {
         trabajando = true;
-        this.mostradorPizza = mostradorPizza;
     }
 
     @Override
     public void run() {
         while (trabajando) {
             try {
-                estado = "estirando la masa...";
-                System.out.println(estado);
+                estado = " ■ estirando la masa";
+                Restaurante.imprimirLog("", estado, "");
                 Thread.sleep(2000);
 
-                estado = "poniendo los ingredientes...";
-                System.out.println(estado);
+                estado = " ■ poniendo ingredientes";
+                Restaurante.imprimirLog("", estado, "");
+
                 Thread.sleep(1000);
 
-                estado = "cocinando la pizza...";
-                System.out.println(estado);
+                estado = " ■ cocinando la pizza";
+                Restaurante.imprimirLog("", estado, "");
                 Thread.sleep(5000);
 
-                mostradorPizza.acquire();
-                Restaurante.pizzasEchas++;
-                mostradorPizza.release();
+                Restaurante.mostradorPizza.acquire();
+                Restaurante.pizzasDisponibles++;
+                Restaurante.imprimirLog("", " ■ pizza añadida. disp: " + Restaurante.pizzasDisponibles, "");
+                Restaurante.mostradorPizza.release();
+
+                if (Cliente.pizzerosSatisfechos >= Restaurante.clientesPizzas.size()) {
+                    trabajando = false;
+                }
 
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 trabajando = false;
             }
         }
+        Restaurante.imprimirLog("", " ■ pedidos de pizzas completados.", "");
     }
 }
