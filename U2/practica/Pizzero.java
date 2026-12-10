@@ -16,6 +16,13 @@ public class Pizzero implements Runnable {
     public void run() {
         while (trabajando) {
             try {
+
+                System.out.println("pizzeros satisfechos: " + Cliente.pizzerosSatisfechos + " / " + Restaurante.clientesPizzas.size());
+                if (Cliente.pizzerosSatisfechos >= Restaurante.clientesPizzas.size()) {
+                    trabajando = false;
+                    break;
+                }
+
                 estado = " ■ estirando la masa";
                 Restaurante.imprimirLog("", estado, "");
                 Thread.sleep(2000);
@@ -32,11 +39,8 @@ public class Pizzero implements Runnable {
                 Restaurante.mostradorPizza.acquire();
                 Restaurante.pizzasDisponibles++;
                 Restaurante.imprimirLog("", " ■ pizza añadida. disp: " + Restaurante.pizzasDisponibles, "");
-                Restaurante.mostradorPizza.release();
 
-                if (Cliente.pizzerosSatisfechos >= Restaurante.clientesPizzas.size()) {
-                    trabajando = false;
-                }
+                Restaurante.mostradorPizza.release();
 
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();

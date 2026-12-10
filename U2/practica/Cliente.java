@@ -26,46 +26,64 @@ public class Cliente implements Runnable {
     Cliente() {
         comidasAPedir = (int) (Math.random() * 4) + 1;
         preferenciaRndm = (int) (Math.random() * 2);
-        preferencia = preferenciaRndm == 1 ? "P" : "B";
+        preferencia = preferenciaRndm == 1 ? "Pizzas" : "Bocatas";
         numClientes++;
         idCliente = (numClientes < 10) ? "C0" + numClientes : "C" + numClientes;
-
-        Restaurante.imprimirLog(idCliente + ": quiero " + comidasAPedir + " " + preferencia, "", "");
     }
 
     @Override
     public void run() {
         try {
             (preferenciaRndm == 1 ? Restaurante.ColaPizza : Restaurante.ColaBocata).acquire();
+            Restaurante.imprimirLog(idCliente + ": quiero " + comidasAPedir + " " + preferencia, "", "");
 
+            // mientras que las ccomidas pedidas sean menores a las que quieran pedir:
             while (comidasPedidas < comidasAPedir) {
-
                 try {
-                    if (preferenciaRndm == 1) {
-                        Restaurante.mostradorPizza.acquire();
-                        Restaurante.pizzasDisponibles--;
-                    } else {
-                        Restaurante.mostradorBocata.acquire();
-                        Restaurante.bocatasDisponibles--;
-                    }
-                    comidasPedidas++;
-                    Restaurante.imprimirLog(idCliente + ": Tengo " + comidasPedidas + ". Quiero " + comidasAPedir + " " + preferencia, "", "");
 
+                    // llamamos al semaforo del mostrador de productos
+                    (preferenciaRndm == 1 ? Restaurante.mostradorPizza : Restaurante.mostradorBocata).acquire();
+
+                    // Imprimimos el estado del pedido del cliente
+                    // si quiere pizza...
                     if (preferenciaRndm == 1) {
+
+                        // Si no quedan pizzas:
+                        // soltamos el semáforo, imprimimos y dormimos los 10s
                         if (Restaurante.pizzasDisponibles <= 0) {
                             Restaurante.mostradorPizza.release();
                             Restaurante.imprimirLog(idCliente + ": Esperando más pizzas.", "", "");
                             Thread.sleep(10000);
+
+                            // Si quedan pizzas:
+                            // restamos una pizza disponible
+                        } else {
+                            Restaurante.pizzasDisponibles--;
+                            comidasPedidas++;
+                            Restaurante.mostradorPizza.release();
                         }
 
+                        // Si quiere bocata...
                     } else {
+
+                        // Si no quedan bocadillos:
+                        // soltamos el semáforo, imprimimos y dormimos los 10s
                         if (Restaurante.bocatasDisponibles <= 0) {
                             Restaurante.mostradorBocata.release();
                             Restaurante.imprimirLog(idCliente + ": Esperando más bocatas.", "", "");
                             Thread.sleep(10000);
 
+                            // Si quedan bocadillos:
+                            // restamos un bocata disponible
+                        } else {
+                            Restaurante.bocatasDisponibles--;
+                            comidasPedidas++;
+                            Restaurante.mostradorBocata.release();
+
                         }
                     }
+
+                    Restaurante.imprimirLog(idCliente + ": Tengo " + comidasPedidas + "/" + comidasAPedir + " " + preferencia, "", "");
 
                 } catch (Exception e) {
                     System.err.println(e.getMessage());
@@ -73,33 +91,26 @@ public class Cliente implements Runnable {
             }
 
             if (preferenciaRndm == 1) {
-                if (Restaurante.pizzasDisponibles <= 0) {
-                    Restaurante.pizzasVendidas++;
-                    Restaurante.cajaRestaurante += comidasAPedir * Restaurante.precioPizza;
-                    Restaurante.mostradorPizza.release();
-                }
+                Restaurante.mostradorPizza.acquire();
+                Restaurante.pizzasVendidas += comidasAPedir;
+                pizzerosSatisfechos++;
+                Restaurante.cajaRestaurante += comidasAPedir * Restaurante.precioPizza;
+                Restaurante.mostradorPizza.release();
 
             } else {
-                if (Restaurante.bocatasDisponibles <= 0) {
-                    Restaurante.bocatasVendidos++;
-                    Restaurante.cajaRestaurante += comidasAPedir * Restaurante.precioBocata;
-                    Restaurante.mostradorBocata.release();
-                }
+                Restaurante.mostradorBocata.acquire();
+                Restaurante.bocatasVendidos += comidasAPedir;
+                bocaterosSatisfechos++;
+                Restaurante.cajaRestaurante += comidasAPedir * Restaurante.precioBocata;
+                Restaurante.mostradorBocata.release();
             }
 
             Restaurante.imprimirLog(idCliente + ": Terminé. Muchas gracias!", "", "");
             (preferenciaRndm == 1 ? Restaurante.ColaPizza : Restaurante.ColaBocata).release();
 
-            if (preferenciaRndm == 1) {
-                pizzerosSatisfechos++;
-            } else {
-                bocaterosSatisfechos++;
-            }
-
         } catch (InterruptedException e) {
             System.err.println(e.getMessage());
         }
-
     }
 
     public int getPreferenciaRndm() {

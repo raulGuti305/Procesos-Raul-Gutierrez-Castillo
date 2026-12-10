@@ -13,6 +13,13 @@ public class Bocadillero implements Runnable {
     public void run() {
         while (trabajando) {
             try {
+
+                System.out.println("bocateros satisfechos: " + Cliente.bocaterosSatisfechos + " / " + Restaurante.clientesBocatas.size());
+                if (Cliente.bocaterosSatisfechos >= Restaurante.clientesBocatas.size()) {
+                    trabajando = false;
+                    break;
+                }
+
                 estado = " · Cortando el pan";
                 Restaurante.imprimirLog("", "", estado);
                 Thread.sleep(1000);
@@ -33,10 +40,6 @@ public class Bocadillero implements Runnable {
                 Restaurante.bocatasDisponibles++;
                 Restaurante.imprimirLog("", "", " · bocata añadido. DISP: " + Restaurante.bocatasDisponibles);
                 Restaurante.mostradorBocata.release();
-
-                if (Cliente.bocaterosSatisfechos >= Restaurante.clientesBocatas.size()) {
-                    trabajando = false;
-                }
 
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();

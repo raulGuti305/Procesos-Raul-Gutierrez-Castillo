@@ -38,6 +38,15 @@ public class Restaurante {
             System.out.print("Introduce el numero de clientes esperados en la simulación: ");
             numClintes = scanner.nextInt();
 
+            Thread[] clientes = new Thread[numClintes];
+            for (int i = 0; i < clientes.length; i++) {
+                Cliente cliente = new Cliente();
+                (cliente.getPreferenciaRndm() == 1 ? clientesPizzas : clientesBocatas).add(cliente);
+
+                clientes[i] = new Thread(cliente);
+                clientes[i].start();
+            }
+
             // Iniciar cocineros
             Pizzero pizzero = new Pizzero();
             Thread hiloPizzero = new Thread(pizzero);
@@ -47,19 +56,11 @@ public class Restaurante {
             Thread hiloBocadillero = new Thread(bocadillero);
             hiloBocadillero.start();
 
-            Thread[] clientes = new Thread[numClintes];
-            for (int i = 0; i < clientes.length; i++) {
-                Cliente cliente = new Cliente();
-                (cliente.getPreferencia().equals("P") ? clientesPizzas : clientesBocatas).add(cliente);
-
-                clientes[i] = new Thread(cliente);
-                clientes[i].start();
-            }
-
             hiloPizzero.join();
             hiloBocadillero.join();
 
             System.out.println("En total la caja es de: " + cajaRestaurante);
+            System.out.println("bocatas (v/D): " + bocatasVendidos + " / " + bocatasDisponibles + "    | Pizzas (v/D): " + pizzasVendidas + " / " + pizzasDisponibles);
 
         } catch (Exception e) {
             System.err.println(e.getMessage());
@@ -67,6 +68,6 @@ public class Restaurante {
     }
 
     public static void imprimirLog(String colCliente, String colPizzero, String colBocatero) {
-        System.out.printf("| %-36s | %-36s | %-38s |%n", colCliente, colPizzero, colBocatero);
+        System.out.printf("| %-45s | %-45s | %-45s |%n", colCliente, colPizzero, colBocatero);
     }
 }
