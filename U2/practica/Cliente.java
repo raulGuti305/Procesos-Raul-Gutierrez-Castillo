@@ -2,14 +2,6 @@ package U2.practica;
 
 public class Cliente implements Runnable {
 
-    public static int getNumClientes() {
-        return numClientes;
-    }
-
-    public static void setNumClientes(int numClientes) {
-        Cliente.numClientes = numClientes;
-    }
-
     private int preferenciaRndm;
     private String preferencia;
 
@@ -137,4 +129,11 @@ public class Cliente implements Runnable {
         this.comidasPedidas = comidasPedidas;
     }
 
+    public static int getNumClientes() {
+        return numClientes;
+    }
+
+    public static void setNumClientes(int numClientes) {
+        Cliente.numClientes = numClientes;
+    }
 }
