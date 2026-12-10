@@ -16,6 +16,8 @@ public class Restaurante {
     static Semaphore mostradorPizza = new Semaphore(1);
     static Semaphore mostradorBocata = new Semaphore(1);
 
+    static Semaphore caja = new Semaphore(1);
+
     static int pizzasDisponibles = 0;
     static int bocatasDisponibles = 0;
 

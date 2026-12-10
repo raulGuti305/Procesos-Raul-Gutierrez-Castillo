@@ -82,6 +82,7 @@ public class Cliente implements Runnable {
                 }
             }
 
+            Restaurante.caja.acquire();
             if (preferenciaRndm == 1) {
                 Restaurante.mostradorPizza.acquire();
                 Restaurante.pizzasVendidas += comidasAPedir;
@@ -96,6 +97,7 @@ public class Cliente implements Runnable {
                 Restaurante.cajaRestaurante += comidasAPedir * Restaurante.precioBocata;
                 Restaurante.mostradorBocata.release();
             }
+            Restaurante.caja.release();
 
             Restaurante.imprimirLog(idCliente + ": Terminé. Muchas gracias!", "", "");
             (preferenciaRndm == 1 ? Restaurante.ColaPizza : Restaurante.ColaBocata).release();
